@@ -1,0 +1,25 @@
+services:
+  rag:
+    build: .
+    image: rag-video-search:latest
+    ports:
+      - "5000:5000"
+    environment:
+      OLLAMA_BASE_URL: http://ollama:11434/api
+    env_file:
+      - path: .env
+        required: false
+    restart: unless-stopped
+
+  # Optional: `docker compose --profile llm up` also starts Ollama.
+  # Pull models once: docker compose exec ollama ollama pull bge-m3 && ... pull llama3.2
+  # Without it the service still works using BM25 keyword search.
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["llm"]
+    volumes:
+      - ollama:/root/.ollama
+    restart: unless-stopped
+
+volumes:
+  ollama:
