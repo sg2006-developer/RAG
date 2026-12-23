@@ -1,0 +1,17 @@
+[project]
+name = "rag-video-search"
+version = "1.1.0"
+description = "RAG service that answers course questions with the exact video and timestamp"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+extend-exclude = [".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
