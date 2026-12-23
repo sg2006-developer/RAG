@@ -2,7 +2,6 @@
 
 A retrieval-augmented generation service over course video transcripts. Ask "where is the CSS box model explained?" and it answers with the video number, title and timestamp, using Whisper transcripts, `bge-m3` embeddings and `llama3.2` through Ollama.
 
-![CI](https://github.com/sg2006-developer/RAG/actions/workflows/ci.yml/badge.svg)
 ![Python](https://img.shields.io/badge/python-3.12-blue)
 ![Ollama](https://img.shields.io/badge/LLM-Ollama-purple)
 ![Docker](https://img.shields.io/badge/docker-ready-2496ED)
@@ -149,6 +148,13 @@ Name files like `12_Semantic Tags.mp4`, so the number becomes the video number. 
 curl -s localhost:5000/api/search -H 'Content-Type: application/json' -d '{"query":"css padding","k":3}'
 ```
 
+### Continuous integration
+The GitHub Actions workflow (ruff, pytest, Docker build + smoke test) is in `ci/github-actions.yml`. To turn it on, move it into place:
+```bash
+mkdir -p .github/workflows && git mv ci/github-actions.yml .github/workflows/ci.yml
+```
+It's kept outside `.github/workflows/` only because the token that pushed this branch couldn't write workflow files.
+
 ## Project structure
 ```
 RAG/
@@ -166,7 +172,7 @@ RAG/
 ├── templates/, static/    # chat UI
 ├── tests/
 ├── embeddings.joblib      # 7,252 × 1024 index (67 MB)
-└── Dockerfile, docker-compose.yml, Makefile, .github/workflows/ci.yml
+└── Dockerfile, docker-compose.yml, Makefile, ci/github-actions.yml
 ```
 
 ## Measured results
