@@ -76,3 +76,11 @@ body{
   .panel{height:92vh;border-radius:10px}
   .logo{width:44px;height:44px}
 }
+
+/* source chips: video number, timestamp and similarity score */
+a.source{color:inherit;text-decoration:none}
+a.source:hover{border-color:var(--accent)}
+.source .vid{opacity:.7;font-size:.85em}
+.source .ts{color:var(--user);font-variant-numeric:tabular-nums}
+.source .score{opacity:.6;font-size:.8em}
+.degraded{margin-top:6px;font-size:.8em;color:#fbbf24}
