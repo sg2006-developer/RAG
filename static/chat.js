@@ -12,26 +12,32 @@ function addUserMessage(text){
   chat.scrollTop = chat.scrollHeight;
 }
 
-function addBotMessage(text, sources){
+function addBotMessage(text, sources, opts = {}){
   const el = document.createElement("div");
   el.className = "msg bot";
-  // allow line breaks
   const main = document.createElement("div");
   main.innerHTML = sanitize(text).replace(/\n/g,"<br/>");
   el.appendChild(main);
+
+  if(opts.degraded){
+    const note = document.createElement("div");
+    note.className = "degraded";
+    note.textContent = "LLM offline: showing search results only";
+    el.appendChild(note);
+  }
 
   if(Array.isArray(sources) && sources.length){
     const chips = document.createElement("div");
     chips.className = "sources";
     sources.forEach(s => {
-      const c = document.createElement("div");
+      const c = document.createElement(s.video_link ? "a" : "div");
       c.className = "source";
-      // clickable link if available
-      if(s.video_link){
-        c.innerHTML = `<strong>${escapeHtml(s.title)}</strong> <a href="${escapeHtml(s.video_link)}" target="_blank">▶</a> <span style="opacity:.9"> ${formatTime(s.start)}</span>`;
-      } else {
-        c.innerHTML = `<strong>${escapeHtml(s.title)}</strong> <span style="opacity:.9"> ${formatTime(s.start)}</span>`;
-      }
+      if(s.video_link){ c.href = s.video_link; c.target = "_blank"; c.rel = "noopener"; }
+      c.title = s.snippet || "";
+      c.innerHTML = `<span class="vid">Video ${escapeHtml(s.number)}</span> `
+        + `<strong>${escapeHtml(s.title)}</strong> `
+        + `<span class="ts">${formatTime(s.start)}</span>`
+        + (typeof s.score === "number" ? ` <span class="score">${(s.score*100).toFixed(0)}%</span>` : "");
       chips.appendChild(c);
     });
     el.appendChild(chips);
@@ -81,10 +87,10 @@ form.addEventListener("submit", async (e) => {
   addTypingIndicator();
 
   try {
-    const res = await fetch("/chat", {
+    const res = await fetch("/api/chat", {
       method: "POST",
       headers: {"Content-Type":"application/json"},
-      body: JSON.stringify({message: text})
+      body: JSON.stringify({query: text})
     });
     const json = await res.json();
     removeTypingIndicator();
@@ -93,7 +99,7 @@ form.addEventListener("submit", async (e) => {
       addBotMessage("Error: " + json.error, []);
       return;
     }
-    addBotMessage(json.answer, json.sources || []);
+    addBotMessage(json.answer, json.sources || [], {degraded: json.degraded});
   } catch (err) {
     removeTypingIndicator();
     sendBtn.disabled = false;
